@@ -2,7 +2,7 @@
 
 Single-page state dump so a fresh session can pick up. Full detail lives in
 `devlog.md` (chronological), `FINDINGS.md` (results), `todo.md` (open threads),
-`literature/REVIEW.md` (grounding). Site: <https://reservoir.emmaleonhart.com/>
+`literature/REVIEW.md` (grounding). Site: <https://reservoir.topazcomputing.com/>
 (also `https://emmaleonhart.github.io/reservoiragent/`).
 
 ## What the project is

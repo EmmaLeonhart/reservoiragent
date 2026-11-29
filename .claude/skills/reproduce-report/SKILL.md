@@ -77,7 +77,7 @@ figures, the `docs/diagram-*.svg` architecture diagrams, and the built
 3. Edit `docs/index.html` for the site narrative; keep the warm "paper" theme
    chrome, change only content.
 4. Push to `main`; confirm both the `pages` and `ci` workflow runs go green
-   (`gh run list`). The live site is https://reservoir.emmaleonhart.com/.
+   (`gh run list`). The live site is https://reservoir.topazcomputing.com/.
 
 ## 4. Diagrams
 

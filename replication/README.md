@@ -77,5 +77,5 @@ strict-wipe cross-pass recall above.
 ## Citation / provenance
 
 Full method, results, controls, and limitations are in `FINDINGS.md` (the paper) and at
-<https://reservoir.emmaleonhart.com>. The complete code, prompts, and commit history are public in the
+<https://reservoir.topazcomputing.com>. The complete code, prompts, and commit history are public in the
 repository, so the process is auditable end to end.
