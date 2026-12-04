@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://reservoir.emmaleonhart.com/sitemap.xml
