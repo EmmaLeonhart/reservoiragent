@@ -3,10 +3,13 @@ import pytest
 
 
 def test_finetune_pipeline_reduces_loss():
-    pytest.importorskip("torch")
+    torch = pytest.importorskip("torch")
     pytest.importorskip("transformers")
     pytest.importorskip("peft")
     from reservoir.torch_inject import train_finetune
+
+    # Adapter init and dropout are random; the loss drop here is small, so fix the seed.
+    torch.manual_seed(0)
 
     # tiny model, CPU — just prove the pipeline trains (loss decreases). Enough steps
     # that the decrease is reliable rather than borderline on a tiny random model.

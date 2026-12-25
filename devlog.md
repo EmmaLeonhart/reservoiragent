@@ -2776,3 +2776,5 @@ verdict is immutable scope, and re-reviews only surface marginal nits).
   but GPT-2-small used 512, and it hid the second Qwen2.5-1.5B seed (0.83). The prefix length now reads 8, 16 or 32.
 - Not fixed: legends cover data in sweep_synthetic, sweep_real, sweep_scaling and silence, and a line crosses the budget
   label in blank_cycle_kv. Their result files are not in the repo, so redrawing them means rerunning the scripts.
+- `test_finetune_pipeline_reduces_loss` failed once in a local run. Training was unseeded and the loss drop can be as small as
+  0.0004 (21 further runs all passed). The test now sets the torch seed; the assertion is unchanged.
