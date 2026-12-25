@@ -77,21 +77,21 @@ A trained readout W_out returns the state to the model in one of two ways:
 We train the readout and LoRA adapters on the attention projections of every layer; the original
 weights, W_r and W_in stay fixed. A few runs, marked in the results, also adapt the MLP layers or
 unfreeze the upper half of the model. The battery adds a small trained gate. The original design
-attached the reservoir's keys and values inside a single middle layer, as the diagrams below show. The
-KV-prefix method tested here is a simpler version that reaches all layers.
+attached the reservoir's keys and values inside a single middle layer. The KV-prefix method tested here,
+shown in the diagrams below, is a simpler version that reaches all layers.
 
 In a standard transformer nothing computed in one pass is kept for the next, apart from the text in
 the context window (and a cache of it).
 
-![A standard transformer. Tokens attend to each other within one forward pass, and no state is kept between passes.](docs/diagram-transformer.svg)
+![A standard transformer over two passes. Within a pass, each token attends to itself and to earlier tokens (not every connection is drawn). No state is kept for the next pass.](docs/diagram-transformer.svg)
 
 The RAN adds one recurrent state beside the model. That state is kept when the context is wiped.
 
-![The Reservoir Attention Network as designed. A fixed random reservoir reads the activations of a middle layer through W_in and returns its state through the trained readout W_out as prefix nodes. The state r(t) is carried to the next forward pass. In our experiments the prefix is placed before the input, so every layer can attend to it.](docs/diagram-ran.svg)
+![The Reservoir Attention Network as tested (KV-prefix), over two passes. The state left by one pass becomes prefix tokens in the next, through the trained readout W_out, and every layer can attend to them. A middle block then updates the state through W_in. The state survives when the text is wiped.](docs/diagram-ran.svg)
 
-![The path of the reservoir state: read from a middle layer through W_in, updated, and returned through the trained readout W_out.](docs/diagram-architecture.svg)
+![One reservoir update. The activation of a middle block (through W_in) and the previous state (through W_r) are added and passed through tanh. The trained readout W_out returns the state to the model.](docs/diagram-architecture.svg)
 
-![The two injection methods. Additive: the readout is added to the residual stream as one vector. KV-prefix: the reservoir state becomes pseudo-tokens that the model can attend to.](docs/diagram-residual-reservoir.svg)
+![The two injection methods. Additive: the updated state is projected to one vector and added after the middle block, in the same pass. KV-prefix: the state from the previous pass becomes pseudo-tokens that every layer can attend to.](docs/diagram-residual-reservoir.svg)
 
 Classical reservoir computing is sensitive to the random draw: the quality of a fixed reservoir varies,
 and the readout has to do all of the task. Here the pretrained transformer does most of the work, and
@@ -111,7 +111,7 @@ known whether these rules carry over to transformer activations, we measure the 
 
 ![Classical reservoir computing. A fixed random W_in projects the input into a fixed random recurrent network, and only the linear readout W_out is trained.](docs/diagram-reservoir-computing.svg)
 
-![The echo state property. The influence of an input on the reservoir state decays toward zero over later passes, so reservoir memory fades and is limited by reservoir size.](docs/diagram-echo-state.svg)
+![The echo state property (illustration). The influence of an input on the reservoir state decays toward zero over later passes, so reservoir memory fades and is limited by reservoir size.](docs/diagram-echo-state.svg)
 
 **Limits of stateless transformers.** Within one forward pass, a fixed-depth, finite-precision
 transformer can compute only a limited class of functions. Saturated transformers are in TC⁰ (Merrill,
@@ -678,7 +678,7 @@ The works the claims above rest on:
 
 ## Appendix: Figures
 
-![Cross-pass recall on GPT-2-small. With the carried reservoir state the model recalls a secret word after the context is wiped (stateful), while a control with the state reset stays at chance.](docs/crosspass.png)
+![Cross-pass recall on GPT-2-small. With the carried reservoir state the model recalls a secret word after the context is wiped (stateful), while a control with the state reset stays at chance. The chart shows the main run; in the repeated seed test, 13 of 24 runs reached 1.00.](docs/crosspass.png)
 
 ![Reservoir dynamics versus spectral radius on synthetic input. The echo state property (init-forgetting) holds cleanly below ρ ≈ 1 and breaks above it.](docs/sweep_synthetic.png)
 
@@ -686,7 +686,7 @@ The works the claims above rest on:
 
 ![Input-scaling sweep on real activations. The healthy band (low saturation, high usable dimensionality) sits at input scaling ≈ 0.08–0.24.](docs/sweep_scaling.png)
 
-![Cross-model cross-pass recall (carried state vs wiped-reservoir control), best input scaling per model. Recall recovers at GPT-2-small and across the Qwen family (0.5B, 1.5B), but is at chance for GPT-2-medium and 4-bit Hermes-3B: not monotonic in size.](docs/crossmodel_recall.png)
+![Cross-model cross-pass recall (carried state vs wiped-reservoir control), best input scaling per model. Recall recovers at GPT-2-small and across the Qwen family (0.5B, 1.5B), but is at chance for GPT-2-medium and 4-bit Hermes-3B: not monotonic in size. In the repeated seed test, GPT-2-small reached 1.00 in 13 of 24 runs.](docs/crossmodel_recall.png)
 
 ![Recall capacity at Qwen-1.5B versus the number of items carried. Recall is 1.00 at 6 words, 0.17 at 12, 0.42 at 24, and at chance by 48. Single runs.](docs/capacity_qwen15b.png)
 

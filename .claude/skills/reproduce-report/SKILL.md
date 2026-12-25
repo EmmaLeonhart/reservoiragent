@@ -81,10 +81,10 @@ figures, the `docs/diagram-*.svg` architecture diagrams, and the built
 
 ## 4. Diagrams
 
-Architecture/runtime SVGs live in `docs/diagram-architecture.svg`,
-`docs/diagram-residual-reservoir.svg`, `docs/diagram-runtime.svg` (themed for the
-site). Source/raw diagrams and the re-theme script are under `data_lake/`
-(`data_lake/retheme_diagrams.py`, `data_lake/build_residual_reservoir_svg.py`).
+All seven `docs/diagram-*.svg` files are drawn by `python scripts/draw_diagrams.py`.
+The original diagrams are kept under `data_lake/diagrams/`. The older scripts
+`data_lake/retheme_diagrams.py` and `data_lake/build_residual_reservoir_svg.py` drew
+earlier versions; running them overwrites the current drawings with outdated ones.
 
 ## 5. Novelty / prior-art positioning (for the paper)
 

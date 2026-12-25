@@ -14,9 +14,8 @@ Reservoir Agent idea and are preserved here.
 - **`Screenshot 2026-05-29 *.png`** — user-supplied clean, light-themed screenshots
   of the two canonical diagrams (the per-forward-pass architecture + ensemble
   training, and the always-alive runtime). These are the diagrams the user wants
-  shown; published copies live at `docs/diagram-architecture.png` and
-  `docs/diagram-runtime.png`, and the social-preview card `docs/og-preview.png` is
-  built from the architecture one.
+  shown; they were published until 2026-12-24, when all seven report diagrams were redrawn by
+  `scripts/draw_diagrams.py` to match the tested code. The originals stay here.
 - **`transcripts/`** — clean Markdown transcripts of the three originating Claude
   chats (User/Claude turns only). Extracted from the raw HTML exports below.
   - `reservoir-state-injection-in-transformer-architecture-claude.md` (longest; the core design discussion)

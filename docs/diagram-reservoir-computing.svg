@@ -1,78 +1,44 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 380" font-family="Georgia, 'Times New Roman', serif">
-  <defs>
-    <marker id="rc2-fix" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto">
-      <path d="M0,0 L7,3 L0,6 Z" fill="#6b7a86"/>
-    </marker>
-    <marker id="rc2-rec" markerWidth="8" markerHeight="8" refX="6" refY="2.6" orient="auto">
-      <path d="M0,0 L6,2.6 L0,5.2 Z" fill="#2f6f8f"/>
-    </marker>
-    <marker id="rc2-train" markerWidth="10" markerHeight="10" refX="7" refY="3" orient="auto">
-      <path d="M0,0 L7,3 L0,6 Z" fill="#c0392b"/>
-    </marker>
-  </defs>
-
-  <!-- layer titles -->
-  <text x="95"  y="34" text-anchor="middle" font-size="16" fill="#2b2b2b">Input layer</text>
-  <text x="410" y="34" text-anchor="middle" font-size="16" fill="#2b2b2b">Reservoir layer</text>
-  <text x="725" y="34" text-anchor="middle" font-size="16" fill="#2b2b2b">Readout layer</text>
-
-  <!-- INPUT box + nodes -->
-  <rect x="60" y="70" width="70" height="220" rx="8" fill="#efe7d6" stroke="#b9ac90" stroke-width="1.5"/>
-  <g fill="#2f6f8f" stroke="#1f4f63" stroke-width="1.5">
-    <circle cx="95" cy="120" r="18"/>
-    <circle cx="95" cy="180" r="18"/>
-    <circle cx="95" cy="240" r="18"/>
-  </g>
-
-  <!-- W_in arrows (fixed) -->
-  <g stroke="#6b7a86" stroke-width="2.4" fill="none" marker-end="url(#rc2-fix)">
-    <path d="M132,120 C190,128 215,150 250,160"/>
-    <path d="M132,180 C190,180 215,182 252,184"/>
-    <path d="M132,240 C190,235 215,215 250,208"/>
-  </g>
-
-  <!-- RESERVOIR blob -->
-  <circle cx="410" cy="185" r="135" fill="#f6efdc" stroke="#2b2b2b" stroke-width="2.5"/>
-
-  <!-- recurrent edges (fixed random) -->
-  <g stroke="#2f6f8f" stroke-width="1.8" fill="none" marker-end="url(#rc2-rec)">
-    <path d="M330,135 C370,120 420,122 458,140"/>
-    <path d="M470,150 C500,180 488,220 446,242"/>
-    <path d="M420,250 C370,262 338,238 332,200"/>
-    <path d="M352,168 C388,188 420,182 452,166"/>
-    <path d="M345,210 C380,238 420,238 452,228"/>
-    <path d="M455,205 C430,195 405,200 388,215"/>
-  </g>
-
-  <!-- reservoir nodes -->
-  <g fill="#2f6f8f" stroke="#1f4f63" stroke-width="1.5">
-    <circle cx="335" cy="135" r="17"/>
-    <circle cx="415" cy="120" r="17"/>
-    <circle cx="478" cy="150" r="17"/>
-    <circle cx="350" cy="210" r="17"/>
-    <circle cx="425" cy="250" r="17"/>
-    <circle cx="478" cy="222" r="17"/>
-    <circle cx="408" cy="185" r="17"/>
-  </g>
-
-  <!-- W_out arrows (trained) -->
-  <g stroke="#c0392b" stroke-width="2.6" fill="none" marker-end="url(#rc2-train)">
-    <path d="M494,150 C570,140 630,150 686,168"/>
-    <path d="M494,222 C570,225 630,210 686,196"/>
-    <path d="M495,185 C580,185 630,182 686,182"/>
-  </g>
-
-  <!-- OUTPUT box + node -->
-  <rect x="690" y="120" width="70" height="130" rx="8" fill="#efe7d6" stroke="#b9ac90" stroke-width="1.5"/>
-  <circle cx="725" cy="185" r="20" fill="#d98a2b" stroke="#9e5f12" stroke-width="1.5"/>
-
-  <!-- weight labels: the teaching point (glyph-safe; superscripts via dy, no sub/superscript unicode) -->
-  <g font-size="15" text-anchor="middle" fill="#2b2b2b">
-    <text x="180" y="307">input weights <tspan fill="#6b7a86">(fixed)</tspan></text>
-    <text x="410" y="352">recurrent weights <tspan fill="#2f6f8f">(fixed random, &#961; &#8776; 1)</tspan></text>
-    <text x="638" y="307">readout <tspan fill="#c0392b">(trained)</tspan></text>
-  </g>
-
-  <!-- readout equation (ASCII-safe) -->
-  <text x="725" y="288" text-anchor="middle" font-size="15" fill="#2b2b2b" font-style="italic">y = &#931; w&#183;x</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="470" viewBox="0 0 1000 470" font-family="Georgia, 'Times New Roman', serif">
+<rect width="1000" height="470" fill="#ffffff"/><defs>
+<marker id="a2b2b2b" markerWidth="12" markerHeight="10" refX="9" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,4 L0,8 Z" fill="#2b2b2b"/></marker>
+<marker id="a2f6f8f" markerWidth="12" markerHeight="10" refX="9" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,4 L0,8 Z" fill="#2f6f8f"/></marker>
+<marker id="ab8322a" markerWidth="12" markerHeight="10" refX="9" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,4 L0,8 Z" fill="#b8322a"/></marker>
+<marker id="a7d5ba6" markerWidth="12" markerHeight="10" refX="9" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,4 L0,8 Z" fill="#7d5ba6"/></marker>
+<marker id="a66747f" markerWidth="12" markerHeight="10" refX="9" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,4 L0,8 Z" fill="#66747f"/></marker>
+</defs>
+<text x="500.0" y="36" text-anchor="middle" fill="#2b2b2b" font-size="22" font-weight="bold">Classical reservoir computing: only the readout is trained</text>
+<circle cx="480" cy="240" r="150" fill="#f6efdc" stroke="#2b2b2b" stroke-width="1.4"/>
+<path d="M418.9,163.4 L479.2,142.3" fill="none" stroke="#2f6f8f" stroke-width="2.0" marker-end="url(#a2f6f8f)"/>
+<path d="M515.1,148.2 L563.4,190.5" fill="none" stroke="#2f6f8f" stroke-width="2.0" marker-end="url(#a2f6f8f)"/>
+<path d="M561.4,212.4 L500.4,236.8" fill="none" stroke="#2f6f8f" stroke-width="2.0" marker-end="url(#a2f6f8f)"/>
+<path d="M465.4,231.3 L416.0,185.0" fill="none" stroke="#2f6f8f" stroke-width="2.0" marker-end="url(#a2f6f8f)"/>
+<path d="M399.2,190.0 L395.9,268.0" fill="none" stroke="#2f6f8f" stroke-width="2.0" marker-end="url(#a2f6f8f)"/>
+<path d="M412.7,299.3 L470.5,329.8" fill="none" stroke="#2f6f8f" stroke-width="2.0" marker-end="url(#a2f6f8f)"/>
+<path d="M487.9,320.1 L482.3,266.9" fill="none" stroke="#2f6f8f" stroke-width="2.0" marker-end="url(#a2f6f8f)"/>
+<path d="M497.3,255.0 L556.0,289.0" fill="none" stroke="#2f6f8f" stroke-width="2.0" marker-end="url(#a2f6f8f)"/>
+<path d="M556.9,308.5 L509.9,330.6" fill="none" stroke="#2f6f8f" stroke-width="2.0" marker-end="url(#a2f6f8f)"/>
+<path d="M578.9,225.0 L576.2,278.0" fill="none" stroke="#2f6f8f" stroke-width="2.0" marker-end="url(#a2f6f8f)"/>
+<path d="M130.0,160.7 L378.0,169.2" fill="none" stroke="#66747f" stroke-width="2.4" marker-end="url(#a66747f)"/>
+<path d="M130.0,240.3 L458.0,244.7" fill="none" stroke="#66747f" stroke-width="2.4" marker-end="url(#a66747f)"/>
+<path d="M129.9,317.9 L373.1,292.3" fill="none" stroke="#66747f" stroke-width="2.4" marker-end="url(#a66747f)"/>
+<path d="M599.8,207.5 L829.2,236.2" fill="none" stroke="#b8322a" stroke-width="2.6" marker-end="url(#ab8322a)"/>
+<path d="M500.0,244.7 L829.0,240.4" fill="none" stroke="#b8322a" stroke-width="2.6" marker-end="url(#ab8322a)"/>
+<path d="M594.6,295.9 L829.7,246.4" fill="none" stroke="#b8322a" stroke-width="2.6" marker-end="url(#ab8322a)"/>
+<circle cx="110" cy="160" r="20" fill="#caa15a" stroke="#2b2b2b" stroke-width="1.4"/>
+<circle cx="110" cy="240" r="20" fill="#caa15a" stroke="#2b2b2b" stroke-width="1.4"/>
+<circle cx="110" cy="320" r="20" fill="#caa15a" stroke="#2b2b2b" stroke-width="1.4"/>
+<circle cx="400" cy="170" r="20" fill="#2f6f8f" stroke="#2b2b2b" stroke-width="1.4"/>
+<circle cx="500" cy="135" r="20" fill="#2f6f8f" stroke="#2b2b2b" stroke-width="1.4"/>
+<circle cx="580" cy="205" r="20" fill="#2f6f8f" stroke="#2b2b2b" stroke-width="1.4"/>
+<circle cx="480" cy="245" r="20" fill="#2f6f8f" stroke="#2b2b2b" stroke-width="1.4"/>
+<circle cx="395" cy="290" r="20" fill="#2f6f8f" stroke="#2b2b2b" stroke-width="1.4"/>
+<circle cx="490" cy="340" r="20" fill="#2f6f8f" stroke="#2b2b2b" stroke-width="1.4"/>
+<circle cx="575" cy="300" r="20" fill="#2f6f8f" stroke="#2b2b2b" stroke-width="1.4"/>
+<circle cx="860" cy="240" r="28" fill="#efe7d6" stroke="#2b2b2b" stroke-width="1.4"/>
+<text x="110" y="80" text-anchor="middle" fill="#2b2b2b" font-size="19" font-weight="bold">input</text>
+<text x="480" y="76" text-anchor="middle" fill="#2b2b2b" font-size="19" font-weight="bold">reservoir</text>
+<text x="860" y="80" text-anchor="middle" fill="#2b2b2b" font-size="19" font-weight="bold">output</text>
+<text x="180" y="428" text-anchor="middle" fill="#66747f" font-size="17">W_in: fixed, random</text>
+<text x="480" y="428" text-anchor="middle" fill="#2f6f8f" font-size="17">W_r: fixed, random</text>
+<text x="790" y="428" text-anchor="middle" fill="#b8322a" font-size="17">W_out: trained</text>
 </svg>

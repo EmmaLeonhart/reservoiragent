@@ -211,37 +211,21 @@
 </div>
 
 <figure>
-  <img src="diagram-transformer.svg" alt="A standard transformer: within one forward pass, every token attends to every other token through self-attention, then a feed-forward and residual step produces the output. No endogenous state survives between forward passes; the only memory is position within the context window.">
+  <img src="diagram-transformer.svg" alt="A standard transformer over two passes: within each pass tokens attend to earlier tokens and a feed-forward step follows. A dashed line between the passes is labelled nothing carried.">
   <figcaption>
-    <strong>The baseline: a standard transformer.</strong> Within one forward pass every
-    token attends to every token, then the pass ends. Nothing endogenous survives between
-    passes; the only memory is position inside the context window, which the
-    architecture is free to wipe. This is the statelessness the RAN sets out to break.
+    <strong>The baseline: a standard transformer.</strong> Within a pass, each token attends to itself and to earlier tokens (not every connection is drawn). Nothing computed in one pass is kept for the next, apart from the text in the context window and a cache of it.
   </figcaption>
 </figure>
 <figure>
-  <img src="diagram-ran.svg" alt="The Reservoir Attention Network: tokens flow through lower transformer layers into a mid-depth injection layer where attention runs jointly over token nodes and reservoir prefix nodes. A fixed random reservoir reads the layer activations through W_in, evolves its recurrent state, and writes back as a learned prefix through W_out; the state r(t) is carried to the next forward pass and survives the context wipe.">
+  <img src="diagram-ran.svg" alt="The Reservoir Attention Network over two passes. The state left by one pass becomes prefix tokens in the next through the trained readout W_out. A middle block updates the reservoir through the fixed W_in, and the fixed W_r carries the old state into the new one. The second pass has its text wiped but still receives the state.">
   <figcaption>
-    <strong>The Reservoir Attention Network, at the neuron level.</strong> The same
-    backbone with one memory channel grafted on. At a mid-depth injection layer the
-    attention runs jointly over the token nodes <em>and</em> the reservoir prefix nodes. A
-    fixed random reservoir reads the layer activations (<code>W_in</code>, fixed), evolves
-    its state, and writes back as an attendable prefix (<code>W_out</code>, trained). The
-    recurrent state <em>r(t) &rarr; r(t+1)</em> is carried to the next forward pass,
-    surviving the context wipe. That carried state is the explicit time axis the standard
-    diagram lacks.
+    <strong>The Reservoir Attention Network, as tested.</strong> The state left by one pass becomes prefix tokens in the next (<code>W_out</code>, trained), and every layer can attend to them. A middle block then updates the state (<code>W_in</code> and <code>W_r</code>, fixed and random). The state survives when the text is wiped.
   </figcaption>
 </figure>
 <figure>
-  <img src="diagram-architecture.svg" alt="Reservoir Agent architecture: input tokens flow through frozen lower layers into a mid-depth injection layer Lk where attention runs jointly over tokens and reservoir nodes; the reservoir reads the attention matrix (fixed W_in) and writes its state back (learned readout) each forward pass, with state persisting across passes; upper layers are fine-tuned; reservoir weights are random and fixed, and the best of N seeds is kept.">
+  <img src="diagram-architecture.svg" alt="One reservoir update: the middle-block activation through W_in and the previous state through W_r are added, passed through tanh to give the new state, and returned to the model through the trained readout W_out. The new state is kept for the next pass.">
   <figcaption>
-    <strong>The architecture.</strong> Every forward pass is one reservoir tick: at the
-    injection layer L<sub>k</sub>, attention runs over the token hidden states <em>and</em>
-    the reservoir nodes (extra keys/values). The reservoir reads the attention matrix
-    through fixed <code>W_in</code> and writes its state back through a learned readout
-    (both at the same layer, every pass), so state accumulates across passes
-    (&ldquo;implicit elapsed time&rdquo;). Only the transformer&rsquo;s fine-tune changes;
-    reservoir weights are random and fixed, and the best of N seeds is kept.
+    <strong>One reservoir update.</strong> Each forward pass updates the state once, from the activation of a middle block and the previous state. <code>W_in</code> and <code>W_r</code> stay fixed; the readout <code>W_out</code> and the LoRA adapters are trained.
   </figcaption>
 </figure>
 
@@ -340,15 +324,13 @@
 
 <h2 id="related-work">Related work</h2>
 <figure>
-  <img src="diagram-reservoir-computing.svg" alt="Reservoir computing schematic: a fixed random input matrix projects the input into a fixed random recurrent pool (the reservoir, spectral radius near 1), and only a linear readout is trained.">
+  <img src="diagram-reservoir-computing.svg" alt="Reservoir computing: inputs feed a fixed random recurrent network through fixed weights W_in, and only the readout W_out to the output is trained.">
   <figcaption>
-    <strong>Reservoir computing.</strong> A fixed random W_in projects the input into a fixed random
-    recurrent pool (the reservoir, ρ ≈ 1); only the readout W_out is trained. The RAN relocates this:
-    the reservoir reads/writes a pretrained transformer's mid-layer attention instead of a scalar input.
+    <strong>Reservoir computing.</strong> A fixed random <code>W_in</code> projects the input into a fixed random recurrent network, and only the readout <code>W_out</code> is trained. The RAN attaches such a reservoir to a pretrained transformer.
   </figcaption>
 </figure>
 <figure>
-  <img src="diagram-echo-state.svg" alt="Echo state property: after an input impulse arrives, its influence on the reservoir state rises then decays toward zero over subsequent forward passes; the influence of the initial state and the distant past vanishes, so reservoir memory is fading and finite, with capacity growing with reservoir size.">
+  <img src="diagram-echo-state.svg" alt="Illustration of the echo state property: an input raises its effect on the reservoir state at once, and the effect then decays toward zero over later forward passes.">
   <figcaption>
     <strong>The echo state property: why a reservoir is usable.</strong> After an input arrives, its
     influence on the state decays toward zero over the following passes, and the effect of the initial
@@ -405,13 +387,9 @@
   streams, the reservoir state carries across forward passes.
 </p>
 <figure>
-  <img src="diagram-residual-reservoir.svg" alt="A residual-stream view: five token columns (The, capital, of, France, is) of gray residual nodes with green FFN-query neurons, a blue attention layer whose neurons attend toward the final column to predict 'Paris', and pink FFN-value neurons; a reservoir column of fixed random amber nodes joins the attention layer as extra keys/values, read via W_in and written via W_out, with a recurrence loop and state that persists across passes.">
+  <img src="diagram-residual-reservoir.svg" alt="Two panels. Additive: the updated reservoir state is projected to one vector and added after the middle block. KV-prefix: the state from the previous pass becomes prefix tokens beside the input tokens, which every layer can attend to.">
   <figcaption>
-    <strong>The mechanism, at the neuron level.</strong> A reservoir-augmented view of
-    the classic residual-stream picture: the attention layer that predicts
-    &ldquo;Paris&rdquo; also takes the fixed-random reservoir nodes as extra keys/values
-    (read via <code>W_in</code>, written via the learned <code>W_out</code>), and the
-    reservoir state, unlike the token streams, persists across passes.
+    <strong>The two injection methods.</strong> Additive: the updated state is projected to one vector and added after the middle block, in the same pass; recall stayed at chance. KV-prefix: the state from the previous pass becomes prefix tokens that every layer can attend to.
   </figcaption>
 </figure>
 
@@ -427,7 +405,7 @@
   Hermes harness (tool-calling + the agentic loop) is the work in progress.
 </p>
 <figure>
-  <img src="diagram-runtime.svg" alt="The always-alive runtime: user or harness input feeds a pass scheduler that decides when to run a forward pass (prompted or unprompted, driven by an idle timer); a persistent context buffer and a GPU-resident reservoir state store (mutated in place each pass) feed the forward pass; an output decision either emits a high-confidence token or stays silent, updates state, and schedules the next pass.">
+  <img src="diagram-runtime.svg" alt="The always-alive runtime: new input or an idle timer triggers the scheduler, which runs a forward pass. The pass uses the context buffer and reads and updates the reservoir state, both kept between passes. An output gate then speaks or stays silent until the next pass.">
   <figcaption>
     <strong>The runtime.</strong> The reservoir state store (<code>r(t)</code>, pinned in
     GPU memory, mutated in place each pass) and a never-wiped context buffer persist
@@ -667,7 +645,8 @@
     <strong>Cross-pass recall by model</strong> (2048-node reservoir, best input scaling per model, 6 keys).
     Carried-state recall (blue) clears its wiped-reservoir control (red) at GPT-2-small, Qwen-0.5B, and
     Qwen-1.5B, but sits at chance for GPT-2-medium and 4-bit Hermes-3B: <em>not</em> monotonic in
-    size. (Hermes-3B's 4-bit precision is a confound.) Regenerate with
+    size. (Hermes-3B's 4-bit precision is a confound.) In the repeated seed test, GPT-2-small reached 1.00 in
+    13 of 24 runs. Regenerate with
     <code>python scripts/plot_recall_bars.py</code> over the per-model result JSONs.
   </figcaption>
 </figure>
@@ -818,7 +797,8 @@
   <img src="crosspass.png" alt="Bar chart: with content-addressable KV-prefix injection the reservoir-stateful model reaches 100% cross-context recall while the stateless baseline sits at chance (1/6).">
   <figcaption>
     <strong>Cross-pass recall</strong> (GPT-2, content-addressable KV-prefix injection). The
-    stateful model recalls the wiped word perfectly; the stateless baseline is at chance.
+    stateful model recalls the wiped word in the main run; the stateless baseline is at chance. In the
+    repeated seed test, 13 of 24 runs reached 1.00.
     Regenerate with <code>python scripts/run.py crosspass --mode kv</code>, or download the
     trained weights from
     <a href="https://huggingface.co/EmmaLeonhart/reservoir-agent-gpt2-crosspass">Hugging Face</a>.
