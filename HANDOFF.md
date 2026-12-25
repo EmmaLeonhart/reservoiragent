@@ -1,59 +1,60 @@
-# HANDOFF — resume guide (as of 2026-05-30, commit `a7d9be4`)
+# Handoff, 2026-12-25 (about 1:30 a.m. BCDT)
 
-Single-page state dump so a fresh session can pick up. Full detail lives in
-`devlog.md` (chronological), `FINDINGS.md` (results), `todo.md` (open threads),
-`literature/REVIEW.md` (grounding). Site: <https://reservoir.topazcomputing.com/>
-(also `https://emmaleonhart.github.io/reservoiragent/`).
+Replaces the 2026-05-30 handoff, which is in git history (`git log -- HANDOFF.md`). It was out of date.
+Results: `FINDINGS.md` (the paper). Work log: `devlog.md`. Site: <https://reservoir.topazcomputing.com/>.
 
-## What the project is
-A fixed, randomly-initialized **reservoir** (echo state network) injected into a
-**pretrained transformer's** attention so its state persists **across forward passes**
-(a real time axis). Only a readout (+ light LoRA) is trained; the reservoir + lower
-layers are fixed. Verified **novel** against the searched prior art (REVIEW.md §4).
+## What this session did
 
-## What WORKS (demonstrated, tested, committed)
-- **H1 non-destruction** — injection generalized to GPT-2 *and* Llama (`_arch.py`);
-  zeroed readout → byte-identical logits. Verified on **GPT-2 and Hermes-3-Llama-3.2-3B**
-  (4-bit, `scripts/hermes_h1.py`, max|diff|=0, 2.35 GB VRAM).
-- **H2 dynamics** — echo-state boundary at **ρ ≈ 1** on synthetic *and* real GPT-2
-  activations; input-scaling sweet spot **~0.08–0.24** (real activations over-saturate at
-  unit scale). `run.py sweep` / `sweep-real` / `sweep-scaling`.
-- **H3 memory** — trained readout recovers input ~18 steps back; stateless baseline = 0.
-  `run.py h3`.
-- **Cross-pass recall (the core claim)** — additive injection FAILS (reservoir ignored,
-  chance); **content-addressable KV-prefix injection gives 100% recall vs 0.17 baseline**
-  on GPT-2. `run.py crosspass --mode kv`. (`kv_live.py`.)
-- **Trained silence policy** — gate on reservoir state F1≈0.96 vs stateless 0.34 (can't
-  be selectively silent). `run.py silence`. (`silence.py`.)
-- **Real GPT-2 LoRA fine-tune** on GPU. `run.py finetune`. N-seed selection + a (negative)
-  pre-selection-proxy result. `run.py nseed-select`.
-- **Always-alive runtime** (`runtime.py`) + **Hermes-format harness core** (`hermes_harness.py`,
-  ChatML + tool-call loop). 54 tests pass; CI + Pages green.
+The task was the report's pictures. It is finished, pushed and live.
 
-## OPEN THREADS (the real next work — in `todo.md`)
-1. **Transfer cross-pass recall to Hermes 3B.** 100% on GPT-2; **chance on Hermes** across
-   3 attempts (4-bit ×2, bf16+higher-LR). Loss plateaus ~2.8 regardless of quantization.
-   A gradient diagnostic proves it's **NOT a bug** (state updates; ∇ flows to W_res+LoRA) —
-   a **bootstrapping/scale** difficulty (prefix diluted through 28 layers vs GPT-2's shallow
-   stack). **Try next:** a **curriculum** (key in-context first, anneal out), many more
-   steps, stronger prefix coupling (inject at multiple layers / larger n_prefix), or
-   unfreeze more of the model.
-2. **Full Nous Hermes harness fork** (`HERMES_HARNESS_REMAINING`): streaming + exact
-   scaffolding; fuse the unprompted/idle pass + silence gate into the loop; regression vs
-   vanilla Hermes (a GPU run); multi-tool routing.
-3. KV-append into live attention on the Llama path (`GPT2_INTEGRATION_BLOCKER`).
+- `7c9c05c`: redrew all seven diagrams to match the tested code; new preview card; new captions; redrew the Hermes chart.
+- `b090e44`: corrected the cross-model recall chart (GPT-2-small used 512 nodes, not 2048; the second Qwen2.5-1.5B seed, 0.83, is shown).
+- `6aa0d65`: fixed the random seed in `test_finetune_pipeline_reduces_loss`, which had failed once at random.
+- `6060f36` and `0ccd2ef`: brought the site text and `README.md` into line with paper v3 (`3ff1134`), which had changed only the paper.
 
-## The conceptual frame (user's, documented in FINDINGS "## D")
-Default = **respond** (decayed/empty reservoir ≈ base prior); **silence** attaches to an
-**active/novel** reservoir state (the natural handle to fine-tune "still processing" onto);
-the **echo state property** empties the reservoir over time → the agent **reverts to
-baseline responding**. Teaching a pretrained model this new behavioural axis is aggressive
-**brain surgery** — genuinely hard (the same wall the Hermes recall transfer hit).
+The full local test suite passed after these changes (199 tests). GitHub's `ci` and `pages` runs passed on `0ccd2ef`.
 
-## How to run / resume
-- Tests: `PYTHONPATH=src python -m pytest` (torch/peft tests skip without the `models` extra;
-  Hermes runs are local GPU only). Install: `pip install -e ".[dev]"` (+ `.[models]` for torch).
-- Hardware used: RTX 4070 (8.6 GB), bitsandbytes 4-bit works on Windows; Hermes 3B cached.
-- Workflow: `queue.md` (now-work) → `devlog.md` (done) → `todo.md` (horizons). Crons are
-  session-local and were **cancelled at handoff** — recreate them (CLAUDE.md "Autonomous
-  productivity loop") if resuming autonomous work.
+## What Emma said, and how it was read
+
+All of it was relayed by the personal-branding session on 2026-12-24.
+
+- On the pictures: "if it's going to be a serious correction, probably it'll be best for you to download the reservoir agent,
+  open up a project in the reservoir agent, and then have it do stuff." This session was opened for that.
+- "There's no way I can find these pictures... If it's waiting for me, I'm never, ever, ever going to see it." So the redraw went
+  ahead without waiting for an answer, and the images went to the personal-branding chat, which showed them to Emma.
+- "of a strict deadline, like an hour the most" (the start did not arrive) and "it needs to be done tonight". Personal-branding
+  read this as 22:47 BCDT. The pictures were live before then.
+
+Emma has not commented on the new pictures in anything this session received. Personal-branding called them good.
+
+## Worth knowing
+
+- `scripts/draw_diagrams.py` draws all seven diagrams, and `scripts/plot_crossmodel.py` draws the cross-model chart from the
+  paper's table. Do not run `data_lake/retheme_diagrams.py` or `data_lake/build_residual_reservoir_svg.py`: they overwrite the new
+  diagrams with old ones. Emma's original diagrams are in `data_lake/diagrams/`.
+- `results/` is gitignored and does not exist on this computer, so most charts cannot be redrawn without rerunning their scripts.
+- Paper, site and README are separate texts. A change to one has to be made in the others.
+- Run tests with `PYTHONPATH=src python -m pytest`. In one process it takes more than 110 seconds; split into four parallel parts
+  it takes about 95.
+- Headless Chrome sometimes exits without writing a screenshot. Check that the file exists, and retry with a new profile folder.
+- "Luca" in Emma's opening message was never identified. Nothing in this repo mentions it.
+
+## Open
+
+Nothing is half done, and no scripts are running. `queue.md` still says experiments are closed.
+
+1. **arXiv submission.** The personal-branding session has it and said it waits for Emma's word. The PDF and source bundle should be
+   built from `b090e44` or later. The contents of the source bundle were not checked.
+2. **Five charts with small layout faults.** Legends cover data in `sweep_synthetic`, `sweep_real`, `sweep_scaling` and `silence`;
+   a line crosses the budget label in `blank_cycle_kv`. Fixing them means rerunning their scripts, which `queue.md` does not allow
+   at present. Emma has not been asked directly.
+3. **12-key capacity point.** Leave it as a documented single run, or repeat it with several seeds. `queue.md` lists this as Emma's
+   decision.
+4. **Old branch `feat/realtime-agent-app` and an idle `reservoir.installer` process.** `queue.md` lists deleting them as Emma's
+   decision. This session did not check whether they still exist.
+
+## Next start
+
+1. Start the three crons as `.claude/skills/autonomous-loop/SKILL.md` describes. They were deleted for this stop only.
+2. `git fetch`, then read `queue.md`.
+3. If paper reviews or an arXiv result have arrived, start there. Otherwise only upkeep is open until Emma decides on items 2 to 4.
