@@ -7,22 +7,22 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,900&display=swap" rel="stylesheet">
-<meta name="description" content="Reservoir Attention Network (RAN): a fixed random reservoir injected into a pretrained transformer's mid-layer attention gives it genuine state between forward passes, a real time axis. The mechanism is demonstrated at GPT-2-small; the scaling boundary above it (recall walls; low-dim timing partially scales) is characterized.">
+<meta name="description" content="Reservoir Attention Network (RAN): a fixed random reservoir attached to a pretrained transformer carries state between forward passes. Recall of a wiped word works on GPT-2-small (13 of 24 repeated runs) and two Qwen models, but not on GPT-2-medium.">
 
 <!-- Social / link previews -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Reservoir Agent">
 <meta property="og:title" content="Reservoir Attention Network (RAN): a transformer with a genuine time axis">
-<meta property="og:description" content="A fixed random reservoir injected into a pretrained transformer's mid-layer attention, so its state persists across forward passes, not just within a context window. Demonstrated at GPT-2-small; scaling boundary characterized.">
+<meta property="og:description" content="A fixed random reservoir attached to a pretrained transformer, so its state persists across forward passes, not just within a context window. Tested on GPT-2, Qwen and Hermes models.">
 <meta property="og:url" content="https://reservoir.topazcomputing.com/">
 <meta property="og:image" content="https://reservoir.topazcomputing.com/og-preview.png">
 <meta property="og:image:type" content="image/png">
-<meta property="og:image:alt" content="Reservoir Agent: a transformer with a genuine time axis">
+<meta property="og:image:alt" content="Reservoir Attention Network: diagram of reservoir state carried from one forward pass to the next">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Reservoir Agent: a transformer with a genuine time axis">
-<meta name="twitter:description" content="A fixed random reservoir injected into a pretrained transformer's mid-layer attention, so its state persists across forward passes. Demonstrated at GPT-2-small; scaling boundary characterized.">
+<meta name="twitter:description" content="A fixed random reservoir attached to a pretrained transformer, so its state persists across forward passes. Tested on GPT-2, Qwen and Hermes models.">
 <meta name="twitter:image" content="https://reservoir.topazcomputing.com/og-preview.png">
 <style>
   :root {
@@ -177,28 +177,18 @@
 <p class="masthead-kicker">Reservoir computing &times; transformers &middot; research report</p>
 <h1>Reservoir Attention Network (RAN)</h1>
 <p class="lede">
-  The <strong>Reservoir Attention Network (RAN)</strong> is an architectural
-  modification to standard transformers that provides a genuine <strong>time axis</strong>.
-  While standard transformers are stateless between forward passes, a RAN injects a
-  <strong>fixed, randomly-initialized reservoir</strong> into the mid-layer attention
-  so its state evolves <em>across</em> passes. We refer to a specific instantiation of
-  this architecture as a <strong>Reservoir Agent</strong>. The mechanism is
-  demonstrated: the injection is non-destructive, the reservoir dynamics are
-  characterized, and a Reservoir Agent (GPT-2) <strong>recalls information that exists
-  only in the carried state</strong> across an otherwise-wiped context. The deciding
-  factor is <em>how</em> the reservoir is injected (additive &rarr; ignored;
-  content-addressable &rarr; 100% recall, with a wiped-state control). And it <strong>scales</strong>:
-  the earlier "GPT-2-small only" wall was an <em>undersized reservoir at the wrong input scaling</em>.
-  Sizing it to 2048 nodes and matching the input scaling to the model recovers cross-pass recall on the
-  <strong>secret-word probe</strong> across the <strong>Qwen family</strong>: Qwen-1.5B at scaling 0.1 (0.83&ndash;1.00 vs 0.17 control, reproduced
-  across two seeds) and Qwen-0.5B at scaling 0.5 (<strong>1.00 vs 0.17</strong>). Input scaling is the
-  decisive control (Qwen-0.5B goes 0.17&rarr;1.00 by changing that one scalar), so a 500M model
-  recovers while GPT-2-medium's 355M (at the two scalings tried) does not: <strong>not a size law</strong>.
-  A capacity ceiling persists but in the tens of items (recall 1.00 at 6 keys, ~0.42 at 24, chance by 48), and the separate 8-task
-  battery's temporal scores are <em>not</em> reservoir-driven (a stateless ablation matches them), and
-  its <em>symbolic content</em> recall is a separate, harder measurement that stays at the floor at 1.5B
-  except under the retention recipe (not to be conflated with the secret-word probe recall above). The
-  contribution is the injection-design result plus this scaling result.
+  The <strong>Reservoir Attention Network (RAN)</strong> attaches a <strong>fixed, randomly-initialized
+  reservoir</strong> to a pretrained transformer, so that some state carries over from one forward pass to
+  the next. A standard transformer keeps nothing between passes except the text in its context window. We
+  call a model built this way a <strong>Reservoir Agent</strong>.
+  How the state is injected decides whether the model uses it. On GPT-2-small, with the context wiped
+  between passes, adding the state to the residual stream leaves recall of a secret word at chance (0.17).
+  Giving the model the same state as prefix tokens it can attend to raises recall to 1.00 in the main run.
+  Training does not always succeed: in a repeated test, <strong>13 of 24 runs reached 1.00</strong> and most of
+  the others stayed at chance. With a 2048-node reservoir and an input scaling matched to the model, recall
+  also reaches 0.83 and 1.00 on Qwen2.5-1.5B (two seeds) and 1.00 on Qwen2.5-0.5B. GPT-2-medium stays at chance
+  at all seven input scalings we tried, and capacity is limited to tens of items. On a separate battery of
+  eight tasks, a stateless control matches the timing scores, so those are not evidence for the reservoir.
 </p>
 
 <div class="question">
@@ -302,22 +292,14 @@
   <div class="pillar">
     <h3>3 &middot; The finding</h3>
     <p>
-      <strong>Feasibility study complete.</strong> The reservoir injects without
-      breaking the base model (H1); its dynamics are characterized on real activations,
-      with the ρ ≈ 1 boundary holding (H2); and it enables 100% cross-context recall
-      on GPT-2 when injected content-addressably (attended to), proving the time axis
-      is usable (H3). The tasks here are deliberately <em>minimal mechanism-isolating
-      probes</em>, not agentic demonstrations: each isolates one variable a stateless
-      model structurally cannot handle; complex agentic behaviour at scale is named as
-      future work, not claimed. We also took the agentic layer to scale (an 8-task
-      stateful battery on Qwen-1.5B) and, with controlled ablations, found two things: the
-      battery's apparent temporal/agency scores are <em>not</em> reservoir-driven (a stateless
-      control matches them), but the <strong>cross-pass content recall does scale to 1.5B once
-      the reservoir is sized up</strong> (0.83&ndash;1.00 vs 0.17 control, reproduced); the
-      earlier "GPT-2-small-specific" wall was an undersized reservoir. A clean decomposition
-      isolates the within-battery story: strip the recall component and the low-dimensional <em>timing</em>
-      signal substantially trains (emits at the right step), so the battery's emit metric is dominated by
-      high-dimensional <em>recall</em>, not timing.
+      With a zero readout, attaching the reservoir leaves GPT-2's outputs unchanged. We have not measured
+      whether the trained readout and adapters harm the model's other abilities. The reservoir's dynamics on
+      real activations change at ρ ≈ 1, as they do on synthetic input. Given to GPT-2-small as prefix tokens, the
+      carried state lets the model recall a word after the context is wiped (1.00 in the main run, and in 13 of
+      24 repeated runs). Recall also works on two Qwen models with a larger reservoir, but not on GPT-2-medium
+      or 4-bit Hermes-3B. The tasks are deliberately small: they test the mechanism and say little about how
+      useful it would be in an agent. In the eight-task battery, the timing scores do not come from the
+      reservoir, because a stateless control matches them.
     </p>
   </div>
 </div>
@@ -380,11 +362,10 @@
 
 <h2>How the reservoir enters attention</h2>
 <p>
-  At the neuron level, the mechanism is small: the reservoir nodes simply join the
-  attention layer's key/value sequence. The same attention that moves information
-  between token residual streams now also reads from and writes to the reservoir
-  (via a fixed projection in and a learned readout out), and unlike the token
-  streams, the reservoir state carries across forward passes.
+  In the version tested here, a trained readout turns the reservoir state into 8, 16 or 32 prefix tokens
+  placed before the input. They pass through the model like ordinary tokens, so every layer can attend to
+  them. A fixed projection reads the activation of a middle block back into the reservoir. The original design
+  attached the reservoir inside a single middle layer; none of the results here use that version.
 </p>
 <figure>
   <img src="diagram-residual-reservoir.svg" alt="Two panels. Additive: the updated reservoir state is projected to one vector and added after the middle block. KV-prefix: the state from the previous pass becomes prefix tokens beside the input tokens, which every layer can attend to.">
@@ -457,9 +438,8 @@
 <p>
   The feasibility phase is complete. The full write-up lives in
   <a href="https://github.com/EmmaLeonhart/reservoiragent/blob/main/FINDINGS.md"><code>FINDINGS.md</code></a>
-  and is built into a typeset <a href="report.pdf">PDF</a> on every push. It confirms the
-  core architecture, demonstrates the time axis on GPT-2, and identifies the scaling
-  requirements for larger models.
+  and is built into a typeset <a href="report.pdf">PDF</a> on every push. Where this page and the paper
+  differ, the paper is the current version.
 </p>
 <h3>The agentic layer at scale, and why it splits</h3>
 <p>
@@ -479,9 +459,8 @@
   fixed so the objective scores <em>emitting the right token at the right time</em>. And a
   stateless ablation (resetting the reservoir every pass) left the temporal scores unchanged,
   showing they were <em>not</em> reservoir-driven. A clean decomposition (timing without recall)
-  then isolated the real picture: low-dimensional <em>timing</em> substantially trains at 1.5B
-  (the model emits at the right step), while high-dimensional content <em>recall</em> does not,
-  so the battery's emit metric is dominated by recall, the high-dimensional component. (On the
+  then showed that <em>timing</em> is only partly learned at 1.5B, and that <em>recall</em> is the harder part
+  of the task. (On the
   clean cross-pass recall task, recall does recover at 1.5B with a 2048-node reservoir: 0.83&ndash;1.00
   vs 0.17 control, above; the near-zero here is the battery's smaller down-projected setup plus the
   gate.) Recall is perfect at six single-token words and degrades gracefully with more (a capacity
@@ -489,7 +468,7 @@
   low-dimensional timing gate is not <em>cleanly</em> solved: at balanced weighting it emits at the
   right step (1.00) but over-fires on ~half the silent steps (silence-shut 0.53), and up-weighting
   the silence supervision to fix that (silence-shut &rarr; 1.00) instead collapses the emit to 0.00;
-  the two failure modes trade off, the signature of a capacity limit rather than a tuning miss.
+  the two failure modes trade off, and no setting we tried gave both.
   The same tension dominates the full 8-task battery run progressively at 1.5B. Up-weighting silence
   (weight 2) makes the gate fall into the always-shut attractor; down-weighting it (weight 0.3, with
   up-weighted emit) flips it to always-open, but across four epochs <em>either way</em> every
@@ -531,10 +510,9 @@
   vs trained adapter, which is exactly why the capacity-constrained probes shrink the adapter to force
   the carried state to carry the load. One reading is worth ruling out: that the reservoir is <em>merely a
   bank of fixed random features the LoRA reads within the current pass</em>. The strict-wipe recall task
-  refutes that: the context is wiped, so on the recall pass there is no current-pass signal for the
-  adapter to exploit; the secret survives only through carried reservoir state (control at chance 0.17 vs
-  stateful 1.00), and the capacity-denied run reaches recall 1.00 with the control pinned at 0.000. So the
-  carried state, not adapter capacity, does the work; what stays open is the finer bits-per-component split.
+  argues against that: the context is wiped, so on the recall pass the input does not contain the word, and
+  the control without carried state stays at chance (0.17 vs 1.00). Recall therefore needs the carried state.
+  We have not measured how much information the reservoir and the adapters each hold.
 </p>
 <p>
   <strong>Denying the shortcut its capacity trades one failure mode for another.</strong> The follow-up
@@ -542,25 +520,23 @@
   (the regime where the clean cross-pass recall task succeeds), keep the counterfactual penalty, content-only
   (4 epochs, 2.1&nbsp;h, Qwen2.5-1.5B + a 2048-node reservoir). It <em>works</em> at preventing the shortcut:
   the stateless control stays <strong>pinned at 0.000 across all four epochs</strong>: it never rises to
-  match, so the reservoir is strictly necessary throughout (unlike the aux-only run, where the control caught
-  up). But the reservoir solution is then <em>unstable</em>: the lift peaks at epoch&nbsp;1 (recall 1.00, mean
+  match, unlike the aux-only run, where the control caught up. The auxiliary loss itself trains the model to do
+  badly when the reservoir is wiped, so the 0.000 needs care. But the reservoir solution is then <em>unstable</em>: the lift peaks at epoch&nbsp;1 (recall 1.00, mean
   lift <strong>+0.339</strong>) and oscillates rather than settling (<strong>+0.255 &rarr; +0.339 &rarr;
   +0.062 &rarr; +0.135</strong> over epochs 0&ndash;3), so the peak is not held. So the two failure modes
   are distinct: capacity denial removes the stateless-shortcut drift but exposes a training-instability of the
   reservoir solution. Retention needs both fixed.
 </p>
 <p>
-  <strong>Fixing both retains the recall: the first stable retention result.</strong> The instability in
-  the run above is an overshoot of a <em>flat</em> learning rate (the same pathology the battery loop already
-  documents). Adding a <strong>cosine learning-rate decay</strong> to 0 over the run, on top of the capacity
-  denial, removes it: the reservoir-driven recall climbs <strong>monotonically</strong> and holds at the converged
-  endpoint: mean lift <strong>+0.089 &rarr; +0.089 &rarr; +0.130 &rarr; +0.292</strong>, recall
-  <strong>0.08 &rarr; 0.19 &rarr; 0.35 &rarr; 1.00</strong>, with the stateless control pinned at 0.000 throughout
-  and <strong>no collapse</strong>. So battery retention is achievable, and the recipe is specific: deny the
-  stateless shortcut its adapter capacity (so the carried state is the only route) <em>and</em> decay the learning
-  rate (so the solution settles instead of overshooting). Two caveats keep it honest: it is a single run
-  (seed-robustness untested), and it is <em>recall</em> that retains at 1.00; the harder content tasks
-  (accumulate, sequence, deferred) stay low, so this is retention of the recall capability, not the whole battery.
+  <strong>With a decaying learning rate as well, recall ended at 1.00 in one run.</strong> Adding a
+  <strong>cosine learning-rate decay</strong> to the setup above gave a mean lift of
+  <strong>+0.089 &rarr; +0.089 &rarr; +0.130 &rarr; +0.292</strong> and recall of
+  <strong>0.08 &rarr; 0.19 &rarr; 0.35 &rarr; 1.00</strong> over epochs 0&ndash;3. Training stopped there, so we do
+  not know whether recall would have stayed at 1.00, and we have not repeated the run with another seed.
+  The control's 0.000 needs care, because the auxiliary loss directly trains the model to do badly when the
+  reservoir is wiped; the better comparison for the final recall is guessing, at about 0.06. We also did not
+  run small adapters with a decaying learning rate and no auxiliary loss, so we cannot say whether that loss
+  is needed. The other content tasks (accumulate, sequence, deferred) stayed at about 0.02 to 0.12.
 </p>
 <figure>
   <img src="battery_lift_eval48.png" alt="Per-epoch capability mean for the content battery: the reservoir (carried-state) curve rises to ~0.20 at epoch 1 while the stateless control stays near zero, then both fall together to ~0.08 by epoch 2; the reservoir-driven lift appears at epoch 1 and is lost by epoch 2.">
@@ -571,7 +547,6 @@
     solution. Regenerate with <code>python scripts/plot_epoch_curve.py</code> over the run's index.json.
   </figcaption>
 </figure>
-<p>
 <p>
   <strong>The cause is geometric: the reservoir compresses where it should expand.</strong>
   Qwen-1.5B is 28 layers of 1536 neurons; the reservoir reads a 1536-dimensional layer, yet
@@ -590,8 +565,7 @@
   Symbolic content still did not recover <em>in that battery setup</em> (down-projected, emit-gated) at
   1.5B, though the clean cross-pass task does recover with the right config (next). A clean decomposition then isolated why: strip
   the recall component (timing with a fixed word) and the low-dimensional timing signal
-  substantially trains, so the battery's emit metric (which bundles gating with recall) is
-  dominated by <em>high-dimensional recall</em>. That pointed to the right lever, tested next.
+  is partly learned, so recall is the harder part of the task. That pointed to the right lever, tested next.
 </p>
 <p>
   <strong>The wall was an undersized reservoir: recall scales to Qwen-1.5B (verified).</strong>
@@ -675,8 +649,8 @@
   <strong>It holds on real GPT-2 activations, and H1 holds too.</strong> Driving
   the reservoir with <em>real</em> GPT-2 mid-layer activation streams, the same ρ ≈ 1
   echo-state boundary appears, even more sharply. And the reservoir injects into a
-  pretrained GPT-2 block without breaking it: with the readout zeroed, the model&rsquo;s
-  next-token logits are identical to vanilla GPT-2 (H1 non-destruction), while a nonzero
+  pretrained GPT-2 block cleanly: with the readout zeroed, the model&rsquo;s
+  next-token logits are identical to vanilla GPT-2 (true by construction, so this only checks the wiring), while a nonzero
   readout perturbs them and the reservoir state differs after two passes vs one: a
   genuine cross-pass time axis. One practical finding: real activations <em>over-drive</em>
   the reservoir (saturation ≈ 0.86 vs &lt; 0.15 on synthetic noise), so the input scaling
@@ -710,14 +684,10 @@
   </figcaption>
 </figure>
 <p>
-  <strong>N-seed selection: it works, but you can&rsquo;t shortcut it.</strong> Training
-  each of 12 fixed reservoir seeds&rsquo; readout and ranking by memory capacity, the seeds
-  genuinely differ (17.4&ndash;20.7, ~19% spread), so keeping the best is worth it.
-  But the plan&rsquo;s open question (can a low-cost <em>untrained</em> dynamics metric
-  predict which seed trains best, to skip training?) gets a clean <strong>no</strong>
-  for the participation-ratio proxy: no rank correlation with trained performance
-  (Spearman ρ = 0.08, p = 0.80). The N-seed training does real work this proxy can&rsquo;t
-  pre-empt.
+  <strong>Can a cheap measurement pick a good reservoir before training?</strong> On the delay-memory task, 12
+  reservoir seeds gave memory capacities from 17.4 to 20.7, a spread of about 19%. The untrained participation
+  ratio did not predict that ranking (Spearman ρ = 0.08, p = 0.80). On the recall task, the controlled test
+  below found no evidence that the choice of reservoir matters.
 </p>
 <figure>
   <img src="nseed_select.png" alt="Scatter of untrained participation-ratio proxy versus trained memory capacity across 12 reservoir seeds; the points show no trend (Spearman rho 0.08).">
@@ -738,10 +708,7 @@
   <strong>dominated by training noise</strong> (CUDA non-determinism + under-training), not
   reservoir quality, and no untrained metric (&rho;, eigenvalue spread, non-normality,
   participation ratio, memory capacity) predicts recall (|Spearman|&nbsp;&lt;&nbsp;0.36).
-  What it <em>does</em> support: you cannot inexpensively pre-filter reservoirs, so you keep the
-  whole population and train. Showing some reservoirs are <em>durably</em> better needs a
-  controlled rerun (seed the trainable init, deterministic CUDA, average several runs per
-  seed); that is open work.
+  Labels this noisy could still hide a real relationship. The controlled test below removes that noise.
 </p>
 <figure>
   <img src="nseed_trained_spread.png" alt="Bar chart of cross-pass recall across 12 GPT-2 reservoir seeds from a single run, ranked best to worst: three seeds reach 1.0, descending through 0.83, 0.67, 0.5, 0.33 down to two seeds at chance (0.17).">
@@ -764,10 +731,10 @@
   bit-identical. Training <strong>6 reservoir seeds &times; 4 runs</strong> (runs vary only by
   init) and running a one-way ANOVA over recall by reservoir seed: the within-seed spread is as
   wide as the between-seed spread (seed 0 alone spans 0.33&ndash;1.00), giving
-  <strong>F = 1.30 (df 5,18), p = 0.31</strong>: reservoir identity does <em>not</em>
-  explain recall above run-to-run init noise. At 250 steps, which fixed reservoir you drew
-  matters less than which init you got; select over <em>runs</em>, not seeds. (A far-longer-budget
-  run, where init noise should shrink, is the natural follow-up.)
+  <strong>F = 1.30 (df 5,18), p = 0.31</strong>. Trained for 1500 steps instead, the result is the same
+  (<strong>F = 1.43, p = 0.26</strong>), and the runs mostly either succeed or fail: <strong>13 of the 24 reach
+  1.00</strong>, 9 stay at 0.17 and 2 reach 0.33. We found no evidence that the choice of reservoir matters at
+  these budgets, so it makes more sense to select over <em>runs</em> than over seeds.
 </p>
 <figure>
   <img src="controlled.png" alt="Scatter of cross-pass recall for 6 reservoir seeds, four runs each, with a red mean bar per seed. The four runs within each seed scatter widely (e.g. seed 0 from 0.33 to 1.0), and the per-seed means all sit between about 0.33 and 0.75, overlapping heavily across seeds.">
@@ -780,21 +747,20 @@
 </figure>
 
 <p>
-  <strong>Cross-pass recall: the core claim, demonstrated (the injection design
-  decides everything).</strong> The load-bearing test: show a secret word, <em>wipe the
+  <strong>Cross-pass recall: the injection design decides whether the state is used.</strong> The load-bearing test: show a secret word, <em>wipe the
   context</em>, recall it on the next pass from carried reservoir state alone, a task
   a stateless model <em>structurally cannot</em> do. The outcome depends sharply on
   <em>how</em> the reservoir is injected. As a single <strong>additive</strong> bias the
   model ignores it (stateful = stateless = chance, 0.17; the documented &ldquo;learns
   to ignore the recurrent state&rdquo; mode). But injected <strong>content-addressably</strong>,
   the reservoir state projected into prefix tokens the model can <em>attend</em> to
-  (the KV-prefix path), the stateful model reaches <strong>100% recall</strong> while
-  the stateless baseline stays at chance. So the agent&rsquo;s statefulness <em>does</em>
+  (the KV-prefix path), the stateful model reaches <strong>1.00 recall</strong> in the main run, and in 13 of 24 repeated
+  runs, while the stateless baseline stays at chance. So the agent&rsquo;s statefulness <em>does</em>
   carry information across independent passes and the model uses it, <strong>provided
   the reservoir is attended to, not added.</strong>
 </p>
 <figure>
-  <img src="crosspass.png" alt="Bar chart: with content-addressable KV-prefix injection the reservoir-stateful model reaches 100% cross-context recall while the stateless baseline sits at chance (1/6).">
+  <img src="crosspass.png" alt="Bar chart: with content-addressable KV-prefix injection the reservoir-stateful model reaches 1.00 recall in the main run while the stateless baseline sits at chance (1/6).">
   <figcaption>
     <strong>Cross-pass recall</strong> (GPT-2, content-addressable KV-prefix injection). The
     stateful model recalls the wiped word in the main run; the stateless baseline is at chance. In the
@@ -823,12 +789,10 @@
   <strong>Transfer to Hermes 3B: not yet, and well characterized.</strong> The port to
   <strong>Hermes-3-Llama-3.2-3B</strong> (Llama-3.2-3B) verified the mechanism is
   correctly wired (logits are byte-identical when zeroed, and gradients flow to the
-  injection), but the 100% recall result on GPT-2 did <strong>not</strong>
-  transfer to the 3B model in this budget (plateaued at chance, 0.17). This is a
-  genuine <strong>optimization / scale difficulty</strong>: the prefix's signal,
-  diluted through 28 layers and competing with a 3B instruction-tuned model's strong
-  priors, does not bootstrap easily. The mechanism holds decisively on GPT-2; on
-  Hermes the wiring is verified but the training has not yet converged.
+  injection), but the recall of 1.00 seen on GPT-2 did <strong>not</strong>
+  transfer to the 3B model in this budget (plateaued at chance, 0.17). The training loss levels off at about
+  2.5 to 2.9, and we do not know why. The later test with a 2048-node reservoir used 4-bit weights, because
+  bf16 does not fit on our 8&nbsp;GB GPU, so this does not settle whether the method works at 3B.
 </p>
 <figure>
   <img src="crosspass_hermes-3-llama-3-2-3b.png" alt="Recall accuracy on Hermes 3B: stateful model and stateless baseline both plateau at chance (0.17) after 600 steps.">
@@ -889,10 +853,8 @@
   the reservoir state carried across the otherwise-independent forward passes, shifts
   GPT-2&rsquo;s next-token logits by an L2 distance of ≈ 22: the same input yields a
   different output distribution depending on what came before, which a stateless
-  transformer cannot do. A seed-selection proxy (below) ranks fixed-random reservoir
-  seeds by their dynamics before any training; the <em>untrained</em> spread across seeds
-  is small (~0.02), so the selection signal the architecture relies on most likely
-  emerges only after fine-tuning.
+  transformer cannot do. This used a small random readout, before any training. A proxy score (below) ranks
+  reservoir seeds by their untrained dynamics; the scores differ by only about 0.02.
 </p>
 <figure>
   <img src="nseed.png" alt="Bar chart of a dynamics-quality proxy score across eight reservoir seeds; the scores are similar, varying by about 0.02.">

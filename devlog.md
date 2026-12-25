@@ -2778,3 +2778,6 @@ verdict is immutable scope, and re-reviews only surface marginal nits).
   label in blank_cycle_kv. Their result files are not in the repo, so redrawing them means rerunning the scripts.
 - `test_finetune_pipeline_reduces_loss` failed once in a local run. Training was unseeded and the loss drop can be as small as
   0.0004 (21 further runs all passed). The test now sets the torch seed; the assertion is unchanged.
+- Brought docs/index.html into line with paper v3, which had changed only FINDINGS.md: training success rate, the finished
+  seed test at 1500 steps, the single-run battery result, the zero-readout check, the tested injection method, and timing
+  as only partly learned. Every number comes from FINDINGS.md.
