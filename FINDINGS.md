@@ -70,7 +70,7 @@ A trained readout W_out returns the state to the model in one of two ways:
 
 - **Additive.** The state is projected to one vector and added to the residual stream at the block the
  reservoir reads from.
-- **KV-prefix.** The state is projected to 8 or 16 pseudo-tokens placed before the input. They pass
+- **KV-prefix.** The state is projected to 8, 16 or 32 pseudo-tokens placed before the input. They pass
  through the model like ordinary tokens, so every layer can attend to them. The state used here is the
  one left by the previous pass.
 
@@ -686,7 +686,7 @@ The works the claims above rest on:
 
 ![Input-scaling sweep on real activations. The healthy band (low saturation, high usable dimensionality) sits at input scaling ≈ 0.08–0.24.](docs/sweep_scaling.png)
 
-![Cross-model cross-pass recall (carried state vs wiped-reservoir control), best input scaling per model. Recall recovers at GPT-2-small and across the Qwen family (0.5B, 1.5B), but is at chance for GPT-2-medium and 4-bit Hermes-3B: not monotonic in size. In the repeated seed test, GPT-2-small reached 1.00 in 13 of 24 runs.](docs/crossmodel_recall.png)
+![Cross-pass recall by model, best run at the best configuration tried, against a control with the state wiped. GPT-2-small uses a 512-node reservoir and the other models use 2048 nodes. Recall is above chance on GPT-2-small and both Qwen models, and at chance on GPT-2-medium and 4-bit Hermes-3B, so it does not follow model size. The bars show successful runs: GPT-2-small reached 1.00 in 13 of 24 runs of the repeated seed test, and the other of the two Qwen2.5-1.5B seeds gave 0.83 (circle).](docs/crossmodel_recall.png)
 
 ![Recall capacity at Qwen-1.5B versus the number of items carried. Recall is 1.00 at 6 words, 0.17 at 12, 0.42 at 24, and at chance by 48. Single runs.](docs/capacity_qwen15b.png)
 

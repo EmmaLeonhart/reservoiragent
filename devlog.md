@@ -2772,5 +2772,7 @@ verdict is immutable scope, and re-reviews only surface marginal nits).
   under a caption promising two. The main diagram now shows two passes, so the carried state is visible.
 - Captions in FINDINGS.md and docs/index.html now match. The GPT-2-small recall captions state that 13 of 24 repeated
   runs reached 1.00. New social preview card. Redrew the Hermes chart, whose title was cut off, from its reported values.
+- Redrew crossmodel_recall from the results table (`scripts/plot_crossmodel.py`): its title gave 2048 nodes for every model,
+  but GPT-2-small used 512, and it hid the second Qwen2.5-1.5B seed (0.83). The prefix length now reads 8, 16 or 32.
 - Not fixed: legends cover data in sweep_synthetic, sweep_real, sweep_scaling and silence, and a line crosses the budget
   label in blank_cycle_kv. Their result files are not in the repo, so redrawing them means rerunning the scripts.

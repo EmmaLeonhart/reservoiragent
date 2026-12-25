@@ -147,7 +147,7 @@ def two_methods(out):
     f.text(676, 352, "W_r", BLUE)
     f.text(815, 470, "prefix", PUR, 16)
     f.text(950, 470, "input tokens", size=16)
-    f.text(825, 502, "8 or 16 tokens that every layer can attend to.", "#555555", 16)
+    f.text(825, 502, "8, 16 or 32 tokens that every layer can attend to.", "#555555", 16)
     f.save(out, "diagram-residual-reservoir.svg")
 
 

@@ -640,14 +640,14 @@
   (GPT-2-medium has no working scaling); what lets a backbone read the prefix at all is the open question.
 </p>
 <figure>
-  <img src="crossmodel_recall.png" alt="Bar chart of cross-pass recall (stateful vs wiped control) across five models in size order: GPT-2-small ~1.0 above its 0.17 control, GPT-2-medium at chance, Qwen-0.5B ~1.0, Qwen-1.5B ~1.0, and Hermes-3B (4-bit) at chance; non-monotonic in size.">
+  <img src="crossmodel_recall.png" alt="Bar chart of cross-pass recall (stateful vs wiped control) across five models in size order: GPT-2-small ~1.0 above its 0.17 control, GPT-2-medium at chance, Qwen-0.5B ~1.0, Qwen-1.5B 1.0 with its other seed marked at 0.83, and Hermes-3B (4-bit) at chance; non-monotonic in size.">
   <figcaption>
-    <strong>Cross-pass recall by model</strong> (2048-node reservoir, best input scaling per model, 6 keys).
+    <strong>Cross-pass recall by model</strong> (best run at the best configuration tried, 6 keys). GPT-2-small uses a 512-node reservoir and the other models use 2048 nodes.
     Carried-state recall (blue) clears its wiped-reservoir control (red) at GPT-2-small, Qwen-0.5B, and
     Qwen-1.5B, but sits at chance for GPT-2-medium and 4-bit Hermes-3B: <em>not</em> monotonic in
     size. (Hermes-3B's 4-bit precision is a confound.) In the repeated seed test, GPT-2-small reached 1.00 in
-    13 of 24 runs. Regenerate with
-    <code>python scripts/plot_recall_bars.py</code> over the per-model result JSONs.
+    13 of 24 runs, and the other of the two Qwen2.5-1.5B seeds gave 0.83 (circle). Regenerate with
+    <code>python scripts/plot_crossmodel.py</code>.
   </figcaption>
 </figure>
 <p>

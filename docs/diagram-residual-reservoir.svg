@@ -70,5 +70,5 @@
 <text x="676" y="352" text-anchor="middle" fill="#2f6f8f" font-size="17">W_r</text>
 <text x="815" y="470" text-anchor="middle" fill="#7d5ba6" font-size="16">prefix</text>
 <text x="950" y="470" text-anchor="middle" fill="#2b2b2b" font-size="16">input tokens</text>
-<text x="825" y="502" text-anchor="middle" fill="#555555" font-size="16">8 or 16 tokens that every layer can attend to.</text>
+<text x="825" y="502" text-anchor="middle" fill="#555555" font-size="16">8, 16 or 32 tokens that every layer can attend to.</text>
 </svg>
