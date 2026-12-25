@@ -8,15 +8,17 @@ which injects a fixed, randomly-initialized reservoir into a pretrained
 transformer's mid-layer attention, give the model genuine state between forward 
 passes (a real time axis) without degrading its base capabilities?
 
-The feasibility study is **complete**. The results confirm that a RAN can be 
-successfully implemented (as a **Reservoir Agent**) using pretrained transformers 
-(GPT-2, Hermes 3B) without breaking them, and that a content-addressable 
-(attended) injection enables genuine cross-context recall.
+The feasibility study is **complete**. The [paper](https://reservoir.topazcomputing.com/report.pdf) (source:
+`FINDINGS.md`) is the current statement of the results.
 
-**Key Findings:**
-- **H1 (Non-destruction):** Injected models match vanilla performance when the readout is zeroed.
-- **H2 (Dynamics):** The ρ ≈ 1 echo-state boundary holds on real transformer activations.
-- **H3 (Recall):** 100% cross-pass recall on GPT-2; identified scale difficulty on Hermes 3B.
+**Key findings:**
+- **Attaching the reservoir.** With a zero readout, GPT-2's outputs are unchanged. We have not measured whether the
+  trained readout and adapters harm the model's other abilities.
+- **Dynamics.** The echo state property breaks at ρ ≈ 1 on real GPT-2 activations, as it does on synthetic input.
+- **Recall on GPT-2-small.** With the context wiped between passes, recall of a secret word reaches 1.00 in the main
+  run, against 0.17 (chance) for the control. In a repeated test, 13 of 24 runs reached 1.00.
+- **Other models.** Recall is 0.83 and 1.00 on Qwen2.5-1.5B (two seeds) and 1.00 on Qwen2.5-0.5B. It stays at chance
+  on GPT-2-medium and Hermes-3B.
 
 **Safety & runtime (Phase G, from the imported Grok conversation):** the *same* fixed
 reservoir that gives the agent a time-axis also pays safety value back, each backed by a
@@ -31,8 +33,7 @@ measured result rather than asserted:
   H2O-style, with the reservoir pinned) keeps an always-on agent's cache from growing without
   limit on blank ticks while never dropping the time-axis.
 
-The next phase moves toward a KV-efficient base (DeepSeek-V2-Lite, the small open MLA model)
-and the full always-alive runtime. The originating spec is `data_lake/reservoir_agent_plan.md`;
+These are small synthetic measurements, not a safety evaluation. The long-term aim is the full always-alive runtime. The originating spec is `data_lake/reservoir_agent_plan.md`;
 the strategic conversation behind Phase G is `data_lake/transcripts/attention-reservoir-architecture-grok.md`.
 
 ## About
@@ -57,12 +58,12 @@ building; see `literature/`.
 
 The trained GPT-2 cross-pass reservoir is published on Hugging Face:
 **[EmmaLeonhart/reservoir-agent-gpt2-crosspass](https://huggingface.co/EmmaLeonhart/reservoir-agent-gpt2-crosspass)**
-(verified 100% cross-context recall vs 17% chance baseline). Reproduce and save your own
+(this run recalls 1.00, against 0.17 for chance; training does not always succeed, see above). Reproduce and save your own
 with `python scripts/run.py crosspass --mode kv --save <dir>`, then publish with
 `python scripts/publish_hf.py --artifact-dir <dir> --repo-id <user>/<name>`.
 
-The cross-pass recall result is **not GPT-2-specific**: it scales across the Qwen family once
-the reservoir is sized up and the input scaling is matched to the model. To reproduce the
+The cross-pass recall result is **not GPT-2-specific**: it also works on two Qwen models once
+the reservoir is sized up and the input scaling is matched to the model. It fails on GPT-2-medium. To reproduce the
 Qwen2.5-1.5B run (recall 0.83–1.00 vs 0.17 control):
 
 ```
@@ -79,7 +80,7 @@ All run via `python scripts/run.py <cmd>` (metrics → `results/`, figures → `
 
 - `sweep` / `sweep-real` / `sweep-scaling`: reservoir dynamics vs spectral radius / input scaling.
 - `crosspass`: cross-pass recall, stateful vs stateless (the headline result; GPT-2 at defaults,
-  scales to the Qwen family with `--n-reservoir 2048 --input-scaling 0.1`).
+  also works on Qwen2.5-1.5B with `--n-reservoir 2048 --input-scaling 0.1`).
 - `silence`: a trained reservoir-state silence gate vs a stateless gate.
 - `blankcycle`: blank-tick KV-cache growth, vanilla (linear) vs reservoir-protected (bounded).
 - `interrupt`: interruptibility, STOP latency + reservoir signal persistence.

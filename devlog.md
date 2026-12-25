@@ -2781,3 +2781,7 @@ verdict is immutable scope, and re-reviews only surface marginal nits).
 - Brought docs/index.html into line with paper v3, which had changed only FINDINGS.md: training success rate, the finished
   seed test at 1500 steps, the single-run battery result, the zero-readout check, the tested injection method, and timing
   as only partly learned. Every number comes from FINDINGS.md.
+
+## 2026-12-25
+- Brought README.md into line with paper v3 (success rate, zero-readout check, models that fail) and removed
+  DeepSeek-V2-Lite as the next step, which todo.md records as dropped on 2026-06-01.
